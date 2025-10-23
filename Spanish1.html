@@ -1,0 +1,620 @@
+<script type="text/javascript">
+        var gk_isXlsx = false;
+        var gk_xlsxFileLookup = {};
+        var gk_fileData = {};
+        function filledCell(cell) {
+          return cell !== '' && cell != null;
+        }
+        function loadFileData(filename) {
+        if (gk_isXlsx && gk_xlsxFileLookup[filename]) {
+            try {
+                var workbook = XLSX.read(gk_fileData[filename], { type: 'base64' });
+                var firstSheetName = workbook.SheetNames[0];
+                var worksheet = workbook.Sheets[firstSheetName];
+
+                // Convert sheet to JSON to filter blank rows
+                var jsonData = XLSX.utils.sheet_to_json(worksheet, { header: 1, blankrows: false, defval: '' });
+                // Filter out blank rows (rows where all cells are empty, null, or undefined)
+                var filteredData = jsonData.filter(row => row.some(filledCell));
+
+                // Heuristic to find the header row by ignoring rows with fewer filled cells than the next row
+                var headerRowIndex = filteredData.findIndex((row, index) =>
+                  row.filter(filledCell).length >= filteredData[index + 1]?.filter(filledCell).length
+                );
+                // Fallback
+                if (headerRowIndex === -1 || headerRowIndex > 25) {
+                  headerRowIndex = 0;
+                }
+
+                // Convert filtered JSON back to CSV
+                var csv = XLSX.utils.aoa_to_sheet(filteredData.slice(headerRowIndex)); // Create a new sheet from filtered array of arrays
+                csv = XLSX.utils.sheet_to_csv(csv, { header: 1 });
+                return csv;
+            } catch (e) {
+                console.error(e);
+                return "";
+            }
+        }
+        return gk_fileData[filename] || "";
+        }
+        </script><!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Spanish-English Vocabulary</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 min-h-screen p-6">
+  <div class="max-w-4xl mx-auto bg-white shadow-lg rounded-lg p-6">
+    <h1 class="text-3xl font-bold text-center text-blue-600 mb-6">Spanish-English Vocabulary</h1>
+    <div id="vocabulary"></div>
+  </div>
+
+  <script>
+    // Defining the vocabulary data from the spreadsheet with updated abbreviations
+    const vocabData = [
+  {
+    "english": "Where did you go on holiday?",
+    "spanish": "¿Adónde fuiste de vacaciones?"
+  },
+  {
+    "english": "last year",
+    "spanish": "el año pasado"
+  },
+  {
+    "english": "last summer",
+    "spanish": "el verano pasado"
+  },
+  {
+    "english": "I went to…",
+    "spanish": "Fui a…"
+  },
+  {
+    "english": "Scotland",
+    "spanish": "Escocia"
+  },
+  {
+    "english": "Spain",
+    "spanish": "España"
+  },
+  {
+    "english": "France",
+    "spanish": "Francia"
+  },
+  {
+    "english": "Wales",
+    "spanish": "Gales"
+  },
+  {
+    "english": "Greece",
+    "spanish": "Grecia"
+  },
+  {
+    "english": "England",
+    "spanish": "Inglaterra"
+  },
+  {
+    "english": "Ireland",
+    "spanish": "Irlanda"
+  },
+  {
+    "english": "Italy",
+    "spanish": "Italia"
+  },
+  {
+    "english": "Who did you go with?",
+    "spanish": "¿Con quién fuiste?"
+  },
+  {
+    "english": "I went with…",
+    "spanish": "Fui con…"
+  },
+  {
+    "english": "my friends",
+    "spanish": "mis amigos/as"
+  },
+  {
+    "english": "my class",
+    "spanish": "mi clase"
+  },
+  {
+    "english": "my family",
+    "spanish": "mi familia"
+  },
+  {
+    "english": "my parents",
+    "spanish": "mis padres"
+  },
+  {
+    "english": "How did you get there?",
+    "spanish": "¿Cómo fuiste?"
+  },
+  {
+    "english": "I/We went by…",
+    "spanish": "Fui/Fuimos en…"
+  },
+  {
+    "english": "coach",
+    "spanish": "autocar"
+  },
+  {
+    "english": "plane",
+    "spanish": "avión"
+  },
+  {
+    "english": "boat/ferry",
+    "spanish": "barco"
+  },
+  {
+    "english": "car",
+    "spanish": "coche"
+  },
+  {
+    "english": "train",
+    "spanish": "tren"
+  },
+  {
+    "english": "I didn't go on holiday.",
+    "spanish": "No fui de vacaciones."
+  },
+  {},
+  {
+    "english": "How great!",
+    "spanish": "¡Qué bien!"
+  },
+  {
+    "english": "How nice!",
+    "spanish": "¡Qué bonito!"
+  },
+  {
+    "english": "What fun!/How funny!",
+    "spanish": "¡Qué divertido!"
+  },
+  {
+    "english": "How cool!",
+    "spanish": "¡Qué guay!"
+  },
+  {
+    "english": "How tasty!",
+    "spanish": "¡Qué rico!"
+  },
+  {
+    "english": "What luck!/How lucky!",
+    "spanish": "¡Qué suerte!"
+  },
+  {
+    "english": "How boring!",
+    "spanish": "¡Qué aburrido!"
+  },
+  {
+    "english": "How dreadful!",
+    "spanish": "¡Qué horror!"
+  },
+  {
+    "english": "What a shame!",
+    "spanish": "¡Qué lástima!"
+  },
+  {
+    "english": "How bad!",
+    "spanish": "¡Qué mal!"
+  },
+  {
+    "english": "How annoying!",
+    "spanish": "¡Qué rollo!"
+  },
+  {},
+  {
+    "english": "What did you do on your summer holiday?",
+    "spanish": "¿Qué hiciste en tus vacaciones de verano?"
+  },
+  {
+    "english": "I danced.",
+    "spanish": "Bailé."
+  },
+  {
+    "english": "I bought a T-shirt.",
+    "spanish": "Compré una camiseta."
+  },
+  {
+    "english": "I relaxed on the beach.",
+    "spanish": "Descansé en la playa."
+  },
+  {
+    "english": "I sent texts.",
+    "spanish": "Mandé SMS."
+  },
+  {
+    "english": "I rode my bike.",
+    "spanish": "Monté en bicicleta."
+  },
+  {
+    "english": "I swam in the sea.",
+    "spanish": "Nadé en el mar."
+  },
+  {
+    "english": "I took photos.",
+    "spanish": "Saqué fotos."
+  },
+  {
+    "english": "I sunbathed.",
+    "spanish": "Tomé el sol."
+  },
+  {
+    "english": "I visited monuments.",
+    "spanish": "Visité monumentos."
+  },
+  {
+    "english": "I didn’t swim in the sea.",
+    "spanish": "No nadé en el mar."
+  },
+  {
+    "english": "What did you do on the last day of your holiday?",
+    "spanish": "El último día de tus vacaciones, ¿qué hiciste?"
+  },
+  {
+    "english": "I drank a lemonade.",
+    "spanish": "Bebí una limonada."
+  },
+  {
+    "english": "I ate paella.",
+    "spanish": "Comí paella."
+  },
+  {
+    "english": "I met a cute boy/girl.",
+    "spanish": "Conocí a un chico/a guapo/a."
+  },
+  {
+    "english": "I wrote texts.",
+    "spanish": "Escribí SMS."
+  },
+  {
+    "english": "I went out with my brother/sister.",
+    "spanish": "Salí con mi hermano/a."
+  },
+  {
+    "english": "I saw an interesting castle.",
+    "spanish": "Vi un castillo interesante."
+  },
+  {},
+  {
+    "english": "then",
+    "spanish": "luego"
+  },
+  {
+    "english": "later",
+    "spanish": "más tarde"
+  },
+  {
+    "english": "afterwards",
+    "spanish": "después"
+  },
+  {
+    "english": "on the first day",
+    "spanish": "el primer día"
+  },
+  {
+    "english": "on the last day",
+    "spanish": "el último día"
+  },
+  {
+    "english": "another day",
+    "spanish": "otro día"
+  },
+  {
+    "english": "in the morning",
+    "spanish": "por la mañana"
+  },
+  {
+    "english": "in the afternoon",
+    "spanish": "por la tarde"
+  },
+  {},
+  {
+    "english": "It was fun/funny.",
+    "spanish": "Fue divertido."
+  },
+  {
+    "english": "It was brilliant.",
+    "spanish": "Fue estupendo."
+  },
+  {
+    "english": "It was fantastic.",
+    "spanish": "Fue fenomenal."
+  },
+  {
+    "english": "It was awesome.",
+    "spanish": "Fue flipante."
+  },
+  {
+    "english": "It was great.",
+    "spanish": "Fue genial."
+  },
+  {
+    "english": "It was cool.",
+    "spanish": "Fue guay."
+  },
+  {
+    "english": "It was OK.",
+    "spanish": "Fue regular."
+  },
+  {
+    "english": "It was a disaster.",
+    "spanish": "Fue un desastre."
+  },
+  {
+    "english": "It was horrible.",
+    "spanish": "Fue horrible."
+  },
+  {
+    "english": "It was terrible.",
+    "spanish": "Fue horroroso."
+  },
+  {
+    "english": "It was weird.",
+    "spanish": "Fue raro."
+  },
+  {
+    "english": "I liked (it).",
+    "spanish": "Me gustó."
+  },
+  {
+    "english": "I loved (it).",
+    "spanish": "Me encantó."
+  },
+  {
+    "english": "Why?",
+    "spanish": "¿Por qué?"
+  },
+  {
+    "english": "because",
+    "spanish": "porque"
+  },
+  {
+    "english": "The weather was good.",
+    "spanish": "Hizo buen tiempo."
+  },
+  {
+    "english": "I ate something bad and vomited.",
+    "spanish": "Comí algo malo y vomité."
+  },
+  {
+    "english": "It rained.",
+    "spanish": "Llovió."
+  },
+  {
+    "english": "I lost my passport/my mobile.",
+    "spanish": "Perdí mi pasaporte/mi móvil."
+  },
+  {},
+  {
+    "english": "to (the)",
+    "spanish": "a/al/a la"
+  },
+  {
+    "english": "Where…?",
+    "spanish": "¿Dónde…?"
+  },
+  {
+    "english": "in/by",
+    "spanish": "en"
+  },
+  {
+    "english": "with",
+    "spanish": "con"
+  },
+  {
+    "english": "Where… to?",
+    "spanish": "¿Adónde…?"
+  },
+  {
+    "english": "How…!",
+    "spanish": "¡Qué…!"
+  },
+  {
+    "english": "my",
+    "spanish": "mi/mis"
+  },
+  {
+    "english": "also, in addition",
+    "spanish": "además"
+  },
+  {
+    "english": "How…?",
+    "spanish": "¿Cómo…?"
+  },
+  {
+    "english": "but",
+    "spanish": "pero"
+  }
+];
+
+    
+    const sectionTitles = [
+  "De vacaciones – On holiday",
+  "Exclamaciones – Exclamations",
+  "¿Qué hiciste? – What did you do?",
+  "¿Cuándo? – When?",
+  "¿Cómo te fue? – How was it?",
+  "Palabras muy frecuentes – High-frequency words"
+];
+// Initializing text-to-speech
+    const synth = window.speechSynthesis;
+    let voices = [];
+    let isPaused = false;
+    let currentTimeout = null;
+    let currentIndex = 0;
+    let isPlaying = false;
+
+    // Loading available voices
+    function loadVoices() {
+      voices = synth.getVoices();
+      // Filter for Spanish and British English voices, fallback to default if none found
+      voices = voices.filter(voice => voice.lang.includes('es') || voice.lang.includes('en-GB')) || voices;
+    }
+
+    // Ensure voices are loaded when available
+    synth.onvoiceschanged = loadVoices;
+    loadVoices();
+
+    // Function to speak text with slower rate
+    function speak(text, lang = 'es-ES', onEndCallback = null) {
+      if (!text || typeof text !== 'string') return;
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = lang;
+      utterance.rate = 0.7; // Slowed down speech
+      const voice = voices.find(v => v.lang.includes(lang === 'es-ES' ? 'es' : 'en-GB')) || voices[0];
+      utterance.voice = voice;
+      if (onEndCallback) utterance.onend = onEndCallback;
+      synth.speak(utterance);
+    }
+
+    // Function to speak section (English once in British voice, Spanish twice)
+    function speakSection(sectionIndex) {
+      if (isPlaying) return; // Prevent multiple playbacks
+      isPlaying = true;
+      const section = sections[sectionIndex];
+      currentIndex = 0;
+      const pauseBtn = document.getElementById(`pause-btn-${sectionIndex}`);
+      const stopBtn = document.getElementById(`stop-btn-${sectionIndex}`);
+      pauseBtn.classList.remove('hidden');
+      stopBtn.classList.remove('hidden');
+      pauseBtn.textContent = 'Pause';
+
+      function speakNext() {
+        if (currentIndex >= section.length || !isPlaying) {
+          // Reset state when done
+          isPlaying = false;
+          pauseBtn.classList.add('hidden');
+          stopBtn.classList.add('hidden');
+          isPaused = false;
+          pauseBtn.textContent = 'Pause';
+          synth.cancel(); // Clear any remaining speech
+          return;
+        }
+        const item = section[currentIndex];
+        if (item.english && item.spanish) {
+          speak(item.english, 'en-GB', () => {
+            if (!isPlaying || isPaused) return;
+            currentTimeout = setTimeout(() => {
+              speak(item.spanish, 'es-ES', () => {
+                if (!isPlaying || isPaused) return;
+                currentTimeout = setTimeout(() => {
+                  speak(item.spanish, 'es-ES', () => {
+                    if (!isPlaying || isPaused) return;
+                    currentIndex++;
+                    currentTimeout = setTimeout(speakNext, 1000); // Delay before next item
+                  });
+                }, 1000); // Delay between Spanish repetitions
+              });
+            }, 1000); // Delay after English
+          });
+        } else {
+          currentIndex++;
+          currentTimeout = setTimeout(speakNext, 1000);
+        }
+      }
+      speakNext();
+    }
+
+    // Function to stop playback
+    function stopSection(sectionIndex) {
+      synth.cancel(); // Clear all speech
+      clearTimeout(currentTimeout);
+      isPlaying = false;
+      isPaused = false;
+      currentIndex = 0;
+      const pauseBtn = document.getElementById(`pause-btn-${sectionIndex}`);
+      const stopBtn = document.getElementById(`stop-btn-${sectionIndex}`);
+      pauseBtn.classList.add('hidden');
+      stopBtn.classList.add('hidden');
+      pauseBtn.textContent = 'Pause';
+    }
+
+    // Function to pause/resume playback
+    function togglePause(sectionIndex) {
+      const pauseBtn = document.getElementById(`pause-btn-${sectionIndex}`);
+      if (isPaused) {
+        synth.resume();
+        isPaused = false;
+        pauseBtn.textContent = 'Pause';
+      } else {
+        synth.pause();
+        isPaused = true;
+        pauseBtn.textContent = 'Resume';
+      }
+    }
+
+    // Storing sections globally
+    const sections = [];
+    let currentSection = [];
+    let sectionIndex = 0;
+
+    // Splitting data into sections
+    vocabData.forEach(item => {
+      if (Object.keys(item).length === 0) {
+        if (currentSection.length > 0) {
+          sections.push([...currentSection]);
+          currentSection = [];
+        }
+      } else {
+        currentSection.push(item);
+      }
+    });
+    if (currentSection.length > 0) {
+      sections.push([...currentSection]);
+    }
+
+    // Rendering vocabulary sections
+    const container = document.getElementById('vocabulary');
+
+    sections.forEach((section, index) => {
+      const sectionDiv = document.createElement('div');
+      sectionDiv.className = 'mb-8';
+      sectionDiv.innerHTML = `
+        <div class="flex justify-between items-center mb-4">
+          <h2 class="text-xl font-semibold text-gray-800">${sectionTitles[index] || `Section ${index + 1}`}</h2>
+          <div>
+            <button class="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600" onclick="speakSection(${index})">
+              Play All
+            </button>
+            <button id="pause-btn-${index}" class="hidden bg-yellow-500 text-white px-4 py-2 rounded hover:bg-yellow-600 ml-2" onclick="togglePause(${index})">
+              Pause
+            </button>
+            <button id="stop-btn-${index}" class="hidden bg-red-500 text-white px-4 py-2 rounded hover:bg-red-600 ml-2" onclick="stopSection(${index})">
+              Stop
+            </button>
+          </div>
+        </div>
+        <table class="w-full border-collapse">
+          <thead>
+            <tr class="bg-gray-200">
+              <th class="border p-2 text-left">English</th>
+              <th class="border p-2 text-left">Spanish</th>
+              <th class="border p-2 text-left">Pronunciation</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${section.map(item => `
+              <tr class="hover:bg-gray-50">
+                <td class="border p-2">${item.english || ''}</td>
+                <td class="border p-2">${item.spanish || ''}</td>
+                <td class="border p-2">
+                  ${item.spanish ? `<button class="text-blue-500 hover:underline" onclick="speak('${item.spanish.replace(/'/g, "\\'")}', 'es-ES')">Play</button>` : ''}
+                </td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      `;
+      container.appendChild(sectionDiv);
+      // Adding separator after each section except the last
+      if (index < sections.length - 1) {
+        const separator = document.createElement('hr');
+        separator.className = 'my-6 border-gray-300';
+        container.appendChild(separator);
+      }
+    });
+  </script>
+</body>
+</html>
